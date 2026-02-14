@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Presentación - ¿Quieres ser mi San Valentín?</title>
+	<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+	<style>
+		:root{
+			--bg1: linear-gradient(135deg,#ff6b9d,#c44569);
+			--accent:#ff6b9d;
+			--card:#fff;
+			--text-dark:#2d3436;
+		}
+		html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;background:var(--bg1);color:#fff}
+		.app{height:100vh;display:flex;align-items:center;justify-content:center}
+		.stage{width:92%;max-width:1100px;height:80vh;background:rgba(255,255,255,0.06);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,0.25);backdrop-filter: blur(6px);position:relative;overflow:hidden}
+
+		/* Slides layout */
+		.slides{height:100%;display:flex;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+		.slide{min-width:100%;padding:36px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+		h1{font-family:'Playfair Display',serif;font-size:2.8rem;margin:0 0 8px;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+		p.lead{font-family:'Quicksand',sans-serif;font-size:1.1rem;margin:8px 0 20px;max-width:80%;text-align:center}
+
+		/* Controls */
+		.controls{position:absolute;bottom:22px;left:22px;display:flex;gap:12px;align-items:center}
+		.nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:10px 16px;border-radius:12px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600}
+		.next{background:var(--accent);border:none;color:#fff}
+
+		/* Small card for activities */
+		.card{background:rgba(255,255,255,0.95);color:var(--text-dark);padding:20px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:700px;width:100%}
+
+		/* Quiz options */
+		.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+		.option{flex:1 1 45%;background:linear-gradient(180deg,#fff,#ffeaea);padding:12px;border-radius:10px;cursor:pointer;text-align:center;border:2px solid transparent;transition:transform .18s ease,box-shadow .18s;font-family:'Poppins',sans-serif;font-weight:600}
+		.option:hover{transform:translateY(-6px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+		.option:disabled{cursor:not-allowed;opacity:0.5}
+
+		/* Flower/confetti container */
+		.flowers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+		.flower{position:absolute;font-size:22px;opacity:0;transform-origin:center;}
+
+		/* Mini game heart area */
+		.play-area{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+		.heart-btn{font-size:28px;padding:14px;border-radius:12px;background:linear-gradient(180deg,#ff9ff3,#ff6b9d);border:none;cursor:pointer;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+
+		/* Final overlay/question */
+		.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:4000}
+		.modal{background:var(--card);color:var(--text-dark);padding:28px;border-radius:14px;width:min(92%,520px);text-align:center;position:relative}
+		.modal h2{font-family:'Playfair Display',serif;color:var(--text-dark);margin:0 0 12px;font-size:2rem}
+		.modal .actions{display:flex;gap:12px;justify-content:center;margin-top:16px}
+		.btn{padding:12px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600}
+		.btn-yes{background:var(--accent);color:#fff}
+		.btn-no{background:#ff4757;color:#fff;position:relative}
+
+		/* Sweet words box */
+		.thanks{margin-top:12px;color:var(--text-dark);font-weight:600;font-family:'Pacifico',cursive;font-size:1.4rem}
+
+		/* Slide transitions small flourish */
+		.pulse-zoom{animation:pulseZoom .9s ease}
+		@keyframes pulseZoom{0%{transform:scale(.98)}50%{transform:scale(1.02)}100%{transform:scale(1)} }
+
+		/* Progress dots */
+		.dots{position:absolute;bottom:22px;right:22px;display:flex;gap:8px}
+		.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+		.dot.active{background:#fff}
+
+		/* Audio control */
+		.audio-control{position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:1.1rem;z-index:100;font-family:'Poppins',sans-serif;font-weight:600;transition:background .2s}
+		.audio-control:hover{background:rgba(255,255,255,0.25)}
+		.audio-control.playing{background:rgba(255,255,255,0.3)}
+
+		/* Attempts counter */
+		.attempts{color:var(--text-dark);font-size:0.9rem;margin-top:8px;font-family:'Quicksand',sans-serif}
+
+		/* Success/fail message */
+		.message-box{margin-top:12px;padding:12px;border-radius:8px;font-weight:600;text-align:center;display:none;font-family:'Playfair Display',serif;font-size:1.3rem}
+		.message-box.success{background:#e8f5e9;color:#2e7d32}
+		.message-box.fail{background:#ffebee;color:#c62828}
+
+		/* Retry button */
+		.retry-btn{margin-top:12px;background:#ff6b9d;color:#fff;padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600}
+
+		/* Sure modal */
+		.sure-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:5000}
+		.sure-content{background:var(--card);color:var(--text-dark);padding:24px;border-radius:12px;width:min(92%,400px);text-align:center}
+		.sure-content h3{font-family:'Playfair Display',serif;margin:0 0 16px}
+		.sure-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+		.sure-actions button{padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600}
+		.btn-reintentar{background:var(--accent);color:#fff}
+		.btn-continuar{background:#999;color:#fff}
+	</style>
+</head>
+<body>
+	<div class="app">
+		<div class="stage" id="stage">
+			<div class="slides" id="slides">
+				<!-- Slide 1: Intro -->
+				<section class="slide" id="slide-1">
+					<h1>¡Feliz San Valentín!</h1>
+					<p class="lead">Te preparé una presentación interactiva con juegos, preguntas y muchas flores. Vamos a divertirnos 😊</p>
+					<div class="card">
+						<p style="margin:0 0 8px">Comencemos con un mini juego: haz clic en los corazones que aparecen. Cada vez que aciertes, aparecerán flores.</p>
+						<div class="play-area" id="playArea"></div>
+						<div style="text-align:center;margin-top:12px"><button class="nav-btn next" data-next="1">Empezar</button></div>
+					</div>
+				</section>
+
+				<!-- Slide 2: Quiz -->
+				<section class="slide" id="slide-2">
+					<h1>Pregunta rápida</h1>
+					<p class="lead">¿Cuál crees que simboliza más nuestro encuentro?</p>
+					<div class="card">
+						<div class="options">
+							<div class="option" data-correct="false">Coincidencia</div>
+							<div class="option" data-correct="true">Destino</div>
+							<div class="option" data-correct="false">Suerte</div>
+							<div class="option" data-correct="false">Una broma del universo</div>
+						</div>
+						<div style="text-align:center;margin-top:14px"><button class="nav-btn next" data-next="2">Siguiente</button></div>
+					</div>
+				</section>
+
+				<!-- Slide 3: Trivia / Guess -->
+				<section class="slide" id="slide-3">
+					<h1>Pequeña trivia</h1>
+					<p class="lead">¿Cuál fue nuestro primer plan juntos?</p>
+					<div class="card">
+						<div class="options">
+							<div class="option" data-correct="true">Ir al cine</div>
+							<div class="option" data-correct="false">Ir a la playa</div>
+							<div class="option" data-correct="false">Café y caminata</div>
+							<div class="option" data-correct="false">Concierto</div>
+						</div>
+						<div style="text-align:center;margin-top:14px"><button class="nav-btn next" data-next="3">Siguiente</button></div>
+					</div>
+				</section>
+
+				<!-- Slide 4: Final message + Siguiente button -->
+				<section class="slide" id="slide-4">
+					<h1>Mensaje final</h1>
+					<p class="lead">Gracias por jugar y compartir este momento. Cuando estés lista, pulsa "Siguiente" para la gran pregunta.</p>
+					<div class="card">
+						<p style="margin:0 0 12px"> 
+                            hola pequeña constelacion de pequitas. hoy es un dia especial, y aunque cada dia contigo es especial, hoy quiero decirte 
+                            algo que me hace mucha ilusion. desde que te conoci, mi mundo se lleno de colores mas vivos, de risas mas sinceras 
+                            y de momentos que atesoro con todo mi corazon. tu presencia ilumina mis dias y tu sonrisa es mi sol en los dias nublados. 
+                            asi que, sin mas preambulos... (redoble de tambores) "dale al boton de siguiente"
+                        </p>
+						<div style="text-align:center"><button class="nav-btn next" id="finalNext">Siguiente</button></div>
+					</div>
+				</section>
+			</div>
+
+			<div class="controls">
+				<button class="nav-btn" id="prevBtn">Atrás</button>
+				<button class="nav-btn next" id="skipBtn">Ir</button>
+			</div>
+			<div class="dots" id="dots"></div>
+			<div class="flowers" id="flowers"></div>
+			<button class="audio-control" id="audioControl" title="Reproducir música">🎵</button>
+		</div>
+	</div>
+
+	<!-- Audio background -->
+	<audio id="bgAudio" loop>
+		<!-- Reemplaza la ruta con tu archivo de música local o URL -->
+		<!-- Ejemplo: <source src="sone-zoe.mp3" type="audio/mpeg"> -->
+	</audio>
+
+	<!-- Overlay final con pregunta SI/NO -->
+	<div class="overlay" id="overlay">
+		<div class="modal" role="dialog" aria-modal="true">
+			<h2>¿QUIERES SER MI SAN VALENTÍN?</h2>
+			<div class="actions">
+				<button class="btn btn-yes" id="btnSi">SI ❤️</button>
+				<button class="btn btn-no" id="btnNo">NO 😢</button>
+			</div>
+			<div class="thanks" id="thanks" style="display:none">¡Gracias! Sabia q ibas a decir q SIIII!! ✨</div>
+		</div>
+	</div>
+
+	<script>
+		// Estado
+		const slides = document.getElementById('slides');
+		const total = slides.children.length;
+		let index = 0;
+
+		// Inicialización dots
+		const dots = document.getElementById('dots');
+		for(let i=0;i<total;i++){const d=document.createElement('div');d.className='dot'+(i===0?' active':'');dots.appendChild(d)}
+
+		function goTo(i){ index = Math.max(0, Math.min(total-1, i)); slides.style.transform = `translateX(${-index*100}%)`; updateDots(); stagePulse(); }
+		function updateDots(){Array.from(dots.children).forEach((d,idx)=>d.classList.toggle('active', idx===index));}
+		function stagePulse(){ const st=document.getElementById('stage'); st.classList.remove('pulse-zoom'); void st.offsetWidth; st.classList.add('pulse-zoom'); setTimeout(()=>st.classList.remove('pulse-zoom'),800); }
+
+		document.querySelectorAll('.next[data-next]').forEach(b=>b.addEventListener('click',e=>{const n=parseInt(b.dataset.next); goTo(n+1)}));
+		document.getElementById('prevBtn').addEventListener('click',()=>goTo(index-1));
+		document.getElementById('skipBtn').addEventListener('click',()=>goTo(index+1));
+
+		// Play area hearts
+		const playArea = document.getElementById('playArea');
+		function spawnHeart(){ const btn = document.createElement('button'); btn.className='heart-btn'; btn.innerText='💖'; btn.style.opacity=0; playArea.appendChild(btn);
+			// random enter animation
+			btn.animate([{opacity:0, transform:'translateY(-20px)'},{opacity:1, transform:'translateY(0)'}],{duration:350,fill:'forwards'});
+			btn.addEventListener('click',()=>{ spawnFlowers(8); btn.remove(); });
+			// auto remove
+			setTimeout(()=>btn.remove(),9000);
+		}
+		// spawn a few hearts
+		for(let i=0;i<8;i++) setTimeout(spawnHeart, i*700+200);
+
+		// Flowers/confetti
+		function spawnFlowers(n=30){ const container = document.getElementById('flowers'); for(let i=0;i<n;i++){ const f=document.createElement('div'); f.className='flower'; f.innerText=['🌸','🌺','🌹','🌷','💐'][Math.floor(Math.random()*5)]; f.style.left=(10+Math.random()*80)+'%'; f.style.top=(-10+Math.random()*20)+'%'; f.style.opacity=1; f.style.fontSize=(14+Math.random()*32)+'px'; container.appendChild(f);
+				const dx=(Math.random()-0.5)*200; const dy=200+Math.random()*360; const rot=(Math.random()-0.5)*720;
+				f.animate([{transform:`translate(0,0) rotate(0deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}],{duration:1200+Math.random()*1000,easing:'cubic-bezier(.2,.7,.3,1)'});
+				setTimeout(()=>f.remove(),2500);
+			}
+		}
+
+		// Quiz interaction: options
+		document.querySelectorAll('.option').forEach(opt=>{
+			opt.addEventListener('click',(e)=>{
+				const correct = opt.dataset.correct === 'true';
+				if(correct){ opt.style.borderColor='green'; spawnFlowers(40); playSoundTick(); opt.innerHTML += ' ✅'; }
+				else { opt.style.borderColor='crimson'; opt.innerHTML += ' ✖'; }
+				// disable siblings
+				opt.parentElement.querySelectorAll('.option').forEach(o=>o.style.pointerEvents='none');
+			});
+		});
+
+		// Simple sound click
+		function playSoundTick(){ try{ const ctx=window._ctx || (window._ctx = new (window.AudioContext||window.webkitAudioContext)()); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type='sine'; o.frequency.value=880; g.gain.value=0.03; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{ o.stop(); g.disconnect(); },120); }catch(e){}
+		}
+
+		// Final overlay behavior
+		const overlay = document.getElementById('overlay');
+		const btnSi = document.getElementById('btnSi');
+		const btnNo = document.getElementById('btnNo');
+		const thanks = document.getElementById('thanks');
+
+		document.getElementById('finalNext').addEventListener('click',()=>{ overlay.style.display='flex'; });
+
+		// NO evasive behavior: move and make SI grow
+		let noCount = 0;
+		function moveNo(){ noCount++; const rect = btnNo.parentElement.getBoundingClientRect(); const px = Math.random()*140 - 70; const py = Math.random()*40 - 20; btnNo.style.transform = `translate(${px}px, ${py}px)`; btnSi.style.transform = `scale(${Math.min(1+noCount*0.15,2)})`; }
+		btnNo.addEventListener('mouseenter', moveNo);
+		btnNo.addEventListener('click',(e)=>{ e.preventDefault(); moveNo(); });
+
+		// SI click: show small sweet words and flowers
+		btnSi.addEventListener('click',()=>{ thanks.style.display='block'; spawnFlowers(70); playSoundTick(); setTimeout(()=>{ thanks.textContent='¡Gracias! Te quiero mucho 💖'; },700); });
+
+		// Keyboard nav
+		document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') goTo(index+1); if(e.key==='ArrowLeft') goTo(index-1); });
+
+		// Start at slide 0
+		goTo(0);
+
+		// Responsive: ensure elements visible
+		window.addEventListener('resize',()=>{/* could adjust font sizes */});
+
+		// Audio control
+		const audio = document.getElementById('bgAudio');
+		const audioControl = document.getElementById('audioControl');
+		let isPlaying = false;
+
+		audioControl.addEventListener('click', () => {
+			if(!audio.src) {
+				alert('Para reproducir música, por favor:\n1. Descarga "Soñé - Zoé" legalmente\n2. Guarda el archivo como "sone-zoe.mp3" en la carpeta del HTML\n3. Edita el HTML y reemplaza la línea:\n   <!-- <source src="sone-zoe.mp3" type="audio/mpeg"> -->\n   por:\n   <source src="sone-zoe.mp3" type="audio/mpeg">');
+				return;
+			}
+			if(isPlaying){
+				audio.pause();
+				audioControl.textContent = '🔇';
+				audioControl.classList.remove('playing');
+				isPlaying = false;
+			} else {
+				audio.play();
+				audioControl.textContent = '🎵';
+				audioControl.classList.add('playing');
+				isPlaying = true;
+			}
+		});
+
+		audio.addEventListener('ended', () => {
+			isPlaying = false;
+			audioControl.textContent = '🔇';
+			audioControl.classList.remove('playing');
+		});
+	</script>
+</body>
+</html>
